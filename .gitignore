@@ -1,0 +1,8 @@
+# Local raw poster images & duplicate standalone HTML copy
+posters/
+*.jpg
+*.jpeg
+*.png
+Nolan tier list.html
+.DS_Store
+Thumbs.db

@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Tier Lists Hub</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-glow: rgba(99, 102, 241, 0.12);
+      --surface: #141822;
+      --surface-2: #1c2230;
+      --border: #283145;
+      --border-strong: #3a4763;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --shadow: 0 14px 34px rgba(0, 0, 0, 0.42);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-glow: rgba(79, 70, 229, 0.08);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(ellipse 80% 380px at 50% -60px, var(--bg-glow), transparent 70%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding: 28px 16px calc(64px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .brand-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+    }
+
+    .brand h1 {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    @media (hover: hover) {
+      button:hover, .btn:hover {
+        border-color: var(--border-strong);
+        transform: translateY(-1px);
+      }
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    @media (hover: hover) {
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .category-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .cat-pill {
+      padding: 6px 13px;
+      font-size: 0.8rem;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .cat-pill.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .search-input {
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      min-width: 230px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .list-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+
+    @media (hover: hover) {
+      .list-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--border-strong);
+      }
+    }
+
+    .card-banner {
+      padding: 18px 20px 16px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .tier-mini-preview {
+      display: flex;
+      gap: 5px;
+    }
+
+    .tier-chip {
+      font-size: 0.7rem;
+      font-weight: 800;
+      width: 24px;
+      height: 22px;
+      border-radius: 5px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #0f172a;
+    }
+
+    .card-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .progress-badge {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .card-body {
+      padding: 18px 20px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .card-desc {
+      font-size: 0.87rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .card-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-footer .btn-open {
+      flex: 1;
+    }
+
+    .maker-card {
+      border-style: dashed;
+    }
+
+    .empty-results {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translate(-50%, 10px);
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 600px) {
+      .topbar {
+        padding: 15px 16px;
+      }
+      .search-input {
+        width: 100%;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-eyebrow">Interactive Ranking Collection</span>
+        <h1>Tier Lists Hub</h1>
+        <p>Curated drag-and-drop tier lists for phone &amp; desktop, plus a custom builder.</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="themeToggleBtn" type="button">Light Mode</button>
+        <a href="./maker/" class="btn btn-primary">+ Custom Tier List</a>
+      </div>
+    </header>
+
+    <div class="filter-bar">
+      <div id="categoryPills" class="category-pills"></div>
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Search tier lists..."
+        aria-label="Search tier lists"
+      />
+    </div>
+
+    <main id="listsGrid" class="cards-grid" aria-label="Available Tier Lists"></main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // Add new curated tier lists here as you create new /<slug>/index.html pages
+    // =========================================================================
+    const CURATED_TIER_LISTS = [
+      {
+        slug: 'nolan',
+        title: 'Christopher Nolan Filmography',
+        category: 'Cinema',
+        itemCount: 12,
+        unitLabel: 'Films',
+        accent: '#d4a24c',
+        storageKey: 'nolan_tier_list_state_v1',
+        description: 'Rank all 12 Christopher Nolan films from Following (1998) through Oppenheimer and The Odyssey using original theatrical posters.',
+        path: './nolan/'
+      }
+    ];
+
+    const THEME_KEY = 'tier_hub_theme_v1';
+    let currentTheme = localStorage.getItem(THEME_KEY) || 'dark';
+    let activeCategory = 'All';
+    let searchQuery = '';
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      document.getElementById('themeToggleBtn').textContent =
+        currentTheme === 'light' ? 'Dark Mode' : 'Light Mode';
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function getSavedProgress(list) {
+      if (!list.storageKey || !list.itemCount) return `${list.itemCount} ${list.unitLabel || 'Items'}`;
+      try {
+        const raw = localStorage.getItem(list.storageKey);
+        if (!raw) return `0 / ${list.itemCount} Ranked`;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.poolIds)) {
+          const ranked = Math.max(0, list.itemCount - parsed.poolIds.length);
+          return ranked === list.itemCount
+            ? `${ranked} / ${list.itemCount} Ranked ✓`
+            : `${ranked} / ${list.itemCount} Ranked`;
+        }
+      } catch (_) {}
+      return `${list.itemCount} ${list.unitLabel || 'Items'}`;
+    }
+
+    function renderCategoryPills() {
+      const categories = ['All', ...new Set(CURATED_TIER_LISTS.map(l => l.category))];
+      const wrap = document.getElementById('categoryPills');
+      wrap.innerHTML = '';
+      categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `cat-pill ${cat === activeCategory ? 'active' : ''}`;
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          activeCategory = cat;
+          renderCategoryPills();
+          renderGrid();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    async function shareOrCopyUrl(relPath, title) {
+      const fullUrl = new URL(relPath, window.location.href).href;
+      if (navigator.share && ('ontouchstart' in window || navigator.maxTouchPoints > 0)) {
+        try {
+          await navigator.share({ title, url: fullUrl });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        showToast('Copied shareable link to clipboard!');
+      } catch (_) {
+        showToast(fullUrl);
+      }
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('listsGrid');
+      grid.innerHTML = '';
+
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = CURATED_TIER_LISTS.filter(item => {
+        const catMatch = activeCategory === 'All' || item.category === activeCategory;
+        const textMatch =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+        return catMatch && textMatch;
+      });
+
+      filtered.forEach(list => {
+        const card = document.createElement('article');
+        card.className = 'list-card';
+
+        const banner = document.createElement('div');
+        banner.className = 'card-banner';
+        banner.style.background = `linear-gradient(135deg, ${list.accent}1f 0%, transparent 75%)`;
+        banner.innerHTML = `
+          <div class="card-meta-row">
+            <span class="badge" style="border-color: ${list.accent}66; color: ${list.accent};">${list.category}</span>
+            <span class="progress-badge">${getSavedProgress(list)}</span>
+          </div>
+          <div class="tier-mini-preview" aria-hidden="true">
+            <span class="tier-chip" style="background:#e06666">S</span>
+            <span class="tier-chip" style="background:#e69952">A</span>
+            <span class="tier-chip" style="background:#ebd25b">B</span>
+            <span class="tier-chip" style="background:#8ec872">C</span>
+            <span class="tier-chip" style="background:#6fa8dc">D</span>
+          </div>
+        `;
+
+        const body = document.createElement('div');
+        body.className = 'card-body';
+        body.innerHTML = `
+          <a class="card-title" href="${list.path}">${list.title}</a>
+          <p class="card-desc">${list.description}</p>
+        `;
+
+        const footer = document.createElement('div');
+        footer.className = 'card-footer';
+
+        const openBtn = document.createElement('a');
+        openBtn.href = list.path;
+        openBtn.className = 'btn btn-primary btn-open';
+        openBtn.style.background = list.accent;
+        openBtn.style.borderColor = list.accent;
+        openBtn.style.color = '#0b0e14';
+        openBtn.textContent = 'Open Tier List →';
+
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.title = 'Copy or share direct link';
+        shareBtn.textContent = 'Share Link';
+        shareBtn.addEventListener('click', () => shareOrCopyUrl(list.path, list.title));
+
+        footer.appendChild(openBtn);
+        footer.appendChild(shareBtn);
+
+        card.appendChild(banner);
+        card.appendChild(body);
+        card.appendChild(footer);
+        grid.appendChild(card);
+      });
+
+      // Always show Custom Tier List Maker card when browsing All or matching search
+      const showMaker =
+        activeCategory === 'All' &&
+        (!q || 'custom tier list maker builder create'.includes(q));
+
+      if (showMaker) {
+        const makerCard = document.createElement('article');
+        makerCard.className = 'list-card maker-card';
+        makerCard.innerHTML = `
+          <div class="card-banner">
+            <div class="card-meta-row">
+              <span class="badge">Builder</span>
+              <span class="progress-badge">Text &amp; Image Upload</span>
+            </div>
+            <div class="tier-mini-preview" aria-hidden="true">
+              <span class="tier-chip" style="background:#ff7f7f">S</span>
+              <span class="tier-chip" style="background:#ffbf7f">A</span>
+              <span class="tier-chip" style="background:#ffdf7f">B</span>
+              <span class="tier-chip" style="background:#ffff7f">C</span>
+              <span class="tier-chip" style="background:#bfff7f">D</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <a class="card-title" href="./maker/">Custom Tier List Maker</a>
+            <p class="card-desc">Build your own tier list from scratch—type comma-separated text items or upload/drop your own images into any tier and export a crisp PNG.</p>
+          </div>
+          <div class="card-footer">
+            <a href="./maker/" class="btn btn-open">Launch Custom Maker →</a>
+          </div>
+        `;
+        grid.appendChild(makerCard);
+      }
+
+      if (!grid.children.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-results';
+        empty.textContent = 'No tier lists match your search.';
+        grid.appendChild(empty);
+      }
+    }
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+      localStorage.setItem(THEME_KEY, currentTheme);
+      applyTheme();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderGrid();
+    });
+
+    applyTheme();
+    renderCategoryPills();
+    renderGrid();
+  </script>
+</body>
+</html>

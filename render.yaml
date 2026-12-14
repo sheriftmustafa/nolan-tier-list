@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: tier-lists
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .

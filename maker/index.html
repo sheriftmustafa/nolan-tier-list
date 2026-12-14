@@ -1,0 +1,2046 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tier List Maker</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface-2: #212634;
+      --row-bg: #1a1d26;
+      --border: #2c3345;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --danger: #ef4444;
+      --success: #10b981;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --row-bg: #f1f5f9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --accent: #4f46e5;
+      --accent-hover: #4338ca;
+      --danger: #dc2626;
+      --success: #059669;
+      --shadow: 0 10px 25px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 24px 16px 64px;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Top Header & Actions */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 280px;
+    }
+
+    .board-title-input {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+      background: transparent;
+      border: 1px dashed transparent;
+      border-radius: 8px;
+      padding: 6px 10px;
+      width: 100%;
+      max-width: 460px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .board-title-input:hover,
+    .board-title-input:focus {
+      outline: none;
+      border-color: var(--border);
+      background: var(--surface-2);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    button:hover, .btn:hover {
+      border-color: var(--text-muted);
+      transform: translateY(-1px);
+    }
+
+    button:active, .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    /* Unified Input Creator Panel */
+    .creator-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .creator-heading-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .creator-subtitle {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .tier-destination-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px 6px 12px;
+    }
+
+    .tier-destination-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .tier-dest-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+
+    [data-theme="light"] .tier-dest-dot {
+      border-color: rgba(15, 23, 42, 0.2);
+    }
+
+    .tier-destination-bar select {
+      border: none;
+      background: transparent;
+      padding: 4px 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tier-destination-bar select option {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    .tier-destination-bar select:focus {
+      outline: none;
+    }
+
+    .creator-choice-grid {
+      display: grid;
+      grid-template-columns: 1.15fr auto 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .creator-option {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      gap: 10px;
+    }
+
+    .option-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .option-badge {
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .creator-or-divider {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      user-select: none;
+    }
+
+    .creator-or-divider::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .creator-or-pill {
+      position: relative;
+      z-index: 1;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 5px 8px;
+      border-radius: 999px;
+    }
+
+    @media (max-width: 820px) {
+      .creator-choice-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .creator-or-divider {
+        flex-direction: row;
+        padding: 2px 0;
+      }
+
+      .creator-or-divider::before {
+        top: 50%;
+        bottom: auto;
+        left: 6px;
+        right: 6px;
+        width: auto;
+        height: 1px;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .input-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .text-item-input {
+      flex: 1 1 180px;
+    }
+
+    .color-swatch-input {
+      width: 38px;
+      height: 36px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+
+    .hint-text {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    .drop-upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      text-align: center;
+      cursor: pointer;
+      background: var(--surface);
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      flex: 1;
+      min-height: 78px;
+    }
+
+    .drop-upload-zone:hover,
+    .drop-upload-zone.drag-active {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.08);
+    }
+
+    /* Tier Board */
+    .tier-board-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .tier-row {
+      display: flex;
+      min-height: 100px;
+      border-bottom: 2px solid var(--bg);
+      background: var(--row-bg);
+    }
+
+    .tier-row:last-child {
+      border-bottom: none;
+    }
+
+    .tier-label {
+      width: 112px;
+      min-width: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1.25rem;
+      color: #111827;
+      word-break: break-word;
+      position: relative;
+      user-select: none;
+    }
+
+    .tier-label-text {
+      width: 100%;
+      outline: none;
+      border-radius: 4px;
+      padding: 2px 4px;
+      cursor: text;
+    }
+
+    .tier-label-text:focus {
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .tier-dropzone {
+      flex: 1;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 8px;
+      padding: 8px 10px;
+      min-height: 100px;
+      transition: background 0.12s;
+    }
+
+    .tier-dropzone.drag-over,
+    .pool-dropzone.drag-over {
+      background: rgba(99, 102, 241, 0.14);
+      outline: 2px dashed var(--accent);
+      outline-offset: -4px;
+    }
+
+    .tier-controls {
+      width: 78px;
+      min-width: 78px;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 6px;
+    }
+
+    .tier-ctrl-row {
+      display: flex;
+      gap: 4px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 26px;
+      padding: 0;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .tier-color-picker {
+      width: 28px;
+      height: 26px;
+      padding: 1px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-2);
+      cursor: pointer;
+    }
+
+    /* Item Cards */
+    .tier-item {
+      height: 84px;
+      min-width: 84px;
+      max-width: 170px;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+      cursor: grab;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      touch-action: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+      transition: transform 0.12s, box-shadow 0.12s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface-2);
+    }
+
+    [data-theme="light"] .tier-item {
+      border-color: rgba(15, 23, 42, 0.15);
+    }
+
+    .tier-item:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+      z-index: 2;
+    }
+
+    .tier-item.dragging {
+      opacity: 0.35;
+      cursor: grabbing;
+    }
+
+    .touch-drag-ghost {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 9999;
+      pointer-events: none;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--accent);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0.94;
+      will-change: transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 8px 12px;
+      background: var(--surface-2);
+    }
+
+    .touch-drag-ghost img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .tier-item.image-card {
+      width: 84px;
+      min-width: 84px;
+      max-width: 84px;
+      padding: 0;
+    }
+
+    .tier-item.image-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+      display: block;
+    }
+
+    .item-caption {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-align: center;
+      padding: 2px 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    .tier-item.text-card {
+      padding: 8px 12px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.86rem;
+      line-height: 1.22;
+      word-break: break-word;
+      overflow: hidden;
+    }
+
+    .item-actions {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      display: flex;
+      gap: 3px;
+      opacity: 0;
+      transition: opacity 0.12s;
+    }
+
+    .tier-item:hover .item-actions {
+      opacity: 1;
+    }
+
+    .item-action-btn {
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border-radius: 5px;
+      border: none;
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      font-size: 0.7rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-action-btn:hover {
+      background: var(--danger);
+      transform: none;
+    }
+
+    .item-action-btn.move-btn:hover {
+      background: var(--accent);
+    }
+
+    /* Unranked Pool */
+    .pool-dropzone {
+      min-height: 112px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--row-bg);
+      border: 1px dashed var(--border);
+    }
+
+    .empty-pool-msg {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      pointer-events: none;
+      min-height: 84px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 880px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .modal-body img {
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    /* Quick Move Popover */
+    .quick-modal-card {
+      max-width: 400px;
+    }
+
+    .quick-tier-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--accent);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 600px) {
+      .tier-label {
+        width: 76px;
+        min-width: 76px;
+        font-size: 1rem;
+      }
+      .tier-controls {
+        width: 64px;
+        min-width: 64px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header Bar -->
+    <header class="topbar">
+      <div class="title-wrap">
+        <a href="../" class="btn btn-sm" style="text-decoration: none; white-space: nowrap;" title="Back to Tier Lists Hub">← All Lists</a>
+        <input
+          id="boardTitle"
+          class="board-title-input"
+          type="text"
+          value="My Tier List"
+          placeholder="Enter tier list title..."
+          aria-label="Tier List Title"
+        />
+      </div>
+      <div class="toolbar-actions">
+        <button id="addTierBtn" type="button" title="Add a new tier row">+ Add Tier</button>
+        <button id="themeToggleBtn" type="button" title="Switch dark/light mode">Light Mode</button>
+        <button id="resetRankedBtn" type="button" title="Move all items back to pool">Unrank All</button>
+        <button id="clearAllBtn" type="button" class="btn-danger" title="Reset everything">Reset</button>
+        <button id="exportBtn" type="button" class="btn-primary">Export Image (PNG)</button>
+      </div>
+    </header>
+
+    <!-- Unified User Input Panel -->
+    <section class="panel" aria-label="Add Items">
+      <div class="creator-header">
+        <div class="creator-heading-group">
+          <div class="panel-title" style="margin-bottom: 0;">Add Items</div>
+          <p class="creator-subtitle">Choose either text or image upload below, and select which tier to place them in.</p>
+        </div>
+        <label class="tier-destination-bar" for="targetDestinationSelect" title="Choose destination tier for added text or uploaded images">
+          <span class="tier-destination-label">Select Tier:</span>
+          <span id="tierDestDot" class="tier-dest-dot" aria-hidden="true"></span>
+          <select id="targetDestinationSelect"></select>
+        </label>
+      </div>
+
+      <div class="creator-choice-grid">
+        <!-- Option 1: Text Addition -->
+        <div class="creator-option">
+          <div class="option-header">
+            <span>Add Text</span>
+            <span class="option-badge">Single or comma-separated</span>
+          </div>
+          <form id="addTextForm" class="input-row">
+            <input
+              id="textItemInput"
+              class="text-item-input"
+              type="text"
+              placeholder="e.g. Python, Rust, TypeScript, Go..."
+              autocomplete="off"
+              style="background: var(--surface);"
+            />
+            <input
+              id="textCardColor"
+              class="color-swatch-input"
+              type="color"
+              value="#334155"
+              title="Card background color"
+              style="background: var(--surface);"
+            />
+            <button type="submit" class="btn-primary">Add Text</button>
+          </form>
+          <p class="hint-text" style="margin-top: 0;">
+            Tip: Separate multiple items with commas (<code>Item 1, Item 2</code>) to add them all at once.
+          </p>
+        </div>
+
+        <!-- OR Divider -->
+        <div class="creator-or-divider" aria-hidden="true">
+          <span class="creator-or-pill">OR</span>
+        </div>
+
+        <!-- Option 2: Image Upload -->
+        <div class="creator-option">
+          <div class="option-header">
+            <span>Upload Image</span>
+            <span class="option-badge">Browse, Drop, or Paste (Ctrl+V)</span>
+          </div>
+          <div id="imageUploadZone" class="drop-upload-zone" tabindex="0" role="button">
+            <div style="font-weight: 600; font-size: 0.88rem;">Click to select images or drag &amp; drop here</div>
+            <div style="font-size: 0.76rem; color: var(--text-muted);">PNG, JPG, WEBP, GIF — added directly to selected tier</div>
+            <input id="imageFileInput" type="file" accept="image/*" multiple hidden />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Tier List Board -->
+    <main id="tierBoard" class="tier-board-wrapper" aria-label="Tier List Board"></main>
+
+    <!-- Unranked Item Pool -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Unranked Item Pool (<span id="poolCount">0</span>)</span>
+        <span style="font-size: 0.76rem; font-weight: 500;">Drag items onto any tier above (or click ⇄ on an item)</span>
+      </div>
+      <div id="poolDropzone" class="pool-dropzone" data-tier-id="pool"></div>
+    </section>
+  </div>
+
+  <!-- Export Preview Modal -->
+  <div id="exportModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <span>Tier List Image Ready</span>
+        <button id="closeExportModalBtn" class="btn-sm" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="exportPreviewImg" alt="Exported Tier List Preview" />
+        <p class="hint-text">Your PNG download has started! You can also copy to clipboard or right-click the image above to save.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="copyImageBtn" type="button">Copy to Clipboard</button>
+        <a id="downloadImageLink" class="btn btn-primary" download="tier-list.png">Download PNG</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Move / Edit Item Modal (great for mobile & keyboard users) -->
+  <div id="itemModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card quick-modal-card">
+      <div class="modal-header">
+        <span>Edit / Move Item</span>
+        <button id="closeItemModalBtn" class="btn-sm" type="button">✕</button>
+      </div>
+      <div class="modal-body" style="align-items: stretch;">
+        <label style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600;">Label / Caption</label>
+        <input id="editItemTextInput" type="text" placeholder="Item label..." />
+        <label style="font-size: 0.82rem; color: var(--text-muted); font-weight: 600; margin-top: 4px;">Move to Tier</label>
+        <div id="quickMoveButtons" class="quick-tier-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="deleteItemModalBtn" type="button" class="btn-danger">Delete Item</button>
+        <button id="saveItemModalBtn" type="button" class="btn-primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'tier_list_maker_state_v1';
+
+    const DEFAULT_TIERS = [
+      { id: 'tier-s', name: 'S', color: '#ff7f7f', items: [] },
+      { id: 'tier-a', name: 'A', color: '#ffbf7f', items: [] },
+      { id: 'tier-b', name: 'B', color: '#ffdf7f', items: [] },
+      { id: 'tier-c', name: 'C', color: '#ffff7f', items: [] },
+      { id: 'tier-d', name: 'D', color: '#bfff7f', items: [] }
+    ];
+
+    const EXTRA_TIER_COLORS = ['#7fffff', '#7fbfff', '#bf7fff', '#ff7fbf', '#94a3b8'];
+
+    let state = loadState();
+    let draggedItemId = null;
+    let activeEditItemId = null;
+    let lastExportBlob = null;
+
+    function createDefaultState() {
+      return {
+        title: 'My Tier List',
+        theme: 'dark',
+        tiers: JSON.parse(JSON.stringify(DEFAULT_TIERS)),
+        pool: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.tiers) || !Array.isArray(parsed.pool)) {
+          return createDefaultState();
+        }
+        return parsed;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignore quota errors if many large images are uploaded
+      }
+    }
+
+    function uid(prefix = 'id') {
+      return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove('show'), 2300);
+    }
+
+    function getContrastColor(hex) {
+      const clean = (hex || '#334155').replace('#', '');
+      if (clean.length !== 6) return '#ffffff';
+      const r = parseInt(clean.slice(0, 2), 16);
+      const g = parseInt(clean.slice(2, 4), 16);
+      const b = parseInt(clean.slice(4, 6), 16);
+      const yiq = (r * 299 + g * 587 + b * 114) / 1000;
+      return yiq >= 150 ? '#0f172a' : '#ffffff';
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute('data-theme', state.theme || 'dark');
+      const btn = document.getElementById('themeToggleBtn');
+      btn.textContent = state.theme === 'light' ? 'Dark Mode' : 'Light Mode';
+    }
+
+    function findItemLocation(itemId) {
+      const poolIdx = state.pool.findIndex(i => i.id === itemId);
+      if (poolIdx !== -1) {
+        return { list: state.pool, index: poolIdx, containerId: 'pool' };
+      }
+      for (const tier of state.tiers) {
+        const idx = tier.items.findIndex(i => i.id === itemId);
+        if (idx !== -1) {
+          return { list: tier.items, index: idx, containerId: tier.id };
+        }
+      }
+      return null;
+    }
+
+    function moveItem(itemId, targetContainerId, beforeItemId = null) {
+      const loc = findItemLocation(itemId);
+      if (!loc) return;
+      const [item] = loc.list.splice(loc.index, 1);
+
+      const targetList =
+        targetContainerId === 'pool'
+          ? state.pool
+          : (state.tiers.find(t => t.id === targetContainerId)?.items || state.pool);
+
+      if (beforeItemId) {
+        const targetIdx = targetList.findIndex(i => i.id === beforeItemId);
+        if (targetIdx !== -1) {
+          targetList.splice(targetIdx, 0, item);
+        } else {
+          targetList.push(item);
+        }
+      } else {
+        targetList.push(item);
+      }
+
+      saveState();
+      render();
+    }
+
+    // Mobile Touch Drag-and-Drop + Tap for Custom Tier List Maker
+    const touchState = {
+      itemId: null,
+      sourceEl: null,
+      ghostEl: null,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      offsetX: 0,
+      offsetY: 0,
+      width: 84,
+      height: 84,
+      started: false,
+      activeZone: null,
+      beforeCard: null,
+      scrollRaf: null
+    };
+
+    function clearTouchMakerZones() {
+      document.querySelectorAll('.drag-over').forEach(z => z.classList.remove('drag-over'));
+      touchState.activeZone = null;
+      touchState.beforeCard = null;
+    }
+
+    function updateTouchMakerTarget(cx, cy) {
+      const hit = document.elementFromPoint(cx, cy);
+      clearTouchMakerZones();
+      if (!hit) return;
+      let zone = hit.closest('[data-tier-id]');
+      if (!zone) {
+        const row = hit.closest('.tier-row');
+        if (row) zone = row.querySelector('[data-tier-id]');
+      }
+      if (!zone) return;
+      zone.classList.add('drag-over');
+      touchState.activeZone = zone;
+      const card = hit.closest('.tier-item');
+      if (card && card.dataset.itemId !== touchState.itemId && zone.contains(card)) {
+        touchState.beforeCard = card;
+      }
+    }
+
+    function makerAutoScroll() {
+      if (!touchState.started) {
+        touchState.scrollRaf = null;
+        return;
+      }
+      const edge = 80;
+      const y = touchState.lastY;
+      const vh = window.innerHeight;
+      let delta = 0;
+      if (y < edge) delta = -Math.ceil(((edge - y) / edge) * 12);
+      else if (y > vh - edge) delta = Math.ceil(((y - (vh - edge)) / edge) * 12);
+      if (delta !== 0) {
+        window.scrollBy(0, delta);
+        updateTouchMakerTarget(touchState.lastX, touchState.lastY);
+      }
+      touchState.scrollRaf = requestAnimationFrame(makerAutoScroll);
+    }
+
+    function cleanupTouchMaker() {
+      if (touchState.scrollRaf) cancelAnimationFrame(touchState.scrollRaf);
+      touchState.scrollRaf = null;
+      if (touchState.ghostEl) touchState.ghostEl.remove();
+      touchState.ghostEl = null;
+      if (touchState.sourceEl) touchState.sourceEl.classList.remove('dragging');
+      clearTouchMakerZones();
+      touchState.itemId = null;
+      touchState.sourceEl = null;
+      touchState.started = false;
+    }
+
+    function wireMakerTouch(el, item) {
+      el.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1 || e.target.closest('button')) return;
+        const t = e.touches[0];
+        const r = el.getBoundingClientRect();
+        touchState.itemId = item.id;
+        touchState.sourceEl = el;
+        touchState.startX = t.clientX;
+        touchState.startY = t.clientY;
+        touchState.lastX = t.clientX;
+        touchState.lastY = t.clientY;
+        touchState.width = r.width;
+        touchState.height = r.height;
+        touchState.offsetX = t.clientX - r.left;
+        touchState.offsetY = t.clientY - r.top;
+        touchState.started = false;
+      }, { passive: true });
+
+      el.addEventListener('touchmove', (e) => {
+        if (touchState.itemId !== item.id || e.touches.length !== 1) return;
+        const t = e.touches[0];
+        if (!touchState.started) {
+          if (Math.hypot(t.clientX - touchState.startX, t.clientY - touchState.startY) < 7) return;
+          touchState.started = true;
+          el.classList.add('dragging');
+          const g = document.createElement('div');
+          g.className = 'touch-drag-ghost';
+          g.style.width = `${touchState.width}px`;
+          g.style.height = `${touchState.height}px`;
+          if (item.image) {
+            g.style.padding = '0';
+            const gi = document.createElement('img');
+            gi.src = item.image;
+            g.appendChild(gi);
+          } else {
+            const bg = item.color || '#334155';
+            g.style.background = bg;
+            g.style.color = getContrastColor(bg);
+            g.textContent = item.text;
+          }
+          document.body.appendChild(g);
+          touchState.ghostEl = g;
+          touchState.scrollRaf = requestAnimationFrame(makerAutoScroll);
+        }
+        if (e.cancelable) e.preventDefault();
+        touchState.lastX = t.clientX;
+        touchState.lastY = t.clientY;
+        touchState.ghostEl.style.transform = `translate3d(${t.clientX - touchState.offsetX}px, ${t.clientY - touchState.offsetY}px, 0) scale(1.06)`;
+        updateTouchMakerTarget(t.clientX, t.clientY);
+      }, { passive: false });
+
+      el.addEventListener('touchend', (e) => {
+        if (touchState.itemId !== item.id) return;
+        if (touchState.started) {
+          if (e.cancelable) e.preventDefault();
+          const zId = touchState.activeZone ? touchState.activeZone.dataset.tierId : null;
+          const bId = touchState.beforeCard ? touchState.beforeCard.dataset.itemId : null;
+          const id = touchState.itemId;
+          cleanupTouchMaker();
+          if (zId) moveItem(id, zId, bId);
+        } else {
+          if (e.cancelable) e.preventDefault();
+          cleanupTouchMaker();
+          openItemModal(item.id);
+        }
+      });
+
+      el.addEventListener('touchcancel', cleanupTouchMaker);
+    }
+
+    function createItemElement(item) {
+      const el = document.createElement('div');
+      el.className = `tier-item ${item.image ? 'image-card' : 'text-card'}`;
+      el.draggable = true;
+      el.dataset.itemId = item.id;
+
+      if (item.image) {
+        const img = document.createElement('img');
+        img.src = item.image;
+        img.alt = item.text || 'Tier item';
+        el.appendChild(img);
+        if (item.text) {
+          const cap = document.createElement('div');
+          cap.className = 'item-caption';
+          cap.textContent = item.text;
+          el.appendChild(cap);
+        }
+      } else {
+        const bg = item.color || '#334155';
+        el.style.background = bg;
+        el.style.color = getContrastColor(bg);
+        el.textContent = item.text;
+      }
+
+      const actions = document.createElement('div');
+      actions.className = 'item-actions';
+
+      const moveBtn = document.createElement('button');
+      moveBtn.type = 'button';
+      moveBtn.className = 'item-action-btn move-btn';
+      moveBtn.title = 'Edit or move item';
+      moveBtn.textContent = '⇄';
+      moveBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openItemModal(item.id);
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'item-action-btn';
+      delBtn.title = 'Remove item';
+      delBtn.textContent = '✕';
+      delBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const loc = findItemLocation(item.id);
+        if (loc) {
+          loc.list.splice(loc.index, 1);
+          saveState();
+          render();
+        }
+      });
+
+      actions.appendChild(moveBtn);
+      actions.appendChild(delBtn);
+      el.appendChild(actions);
+
+      // Drag events
+      el.addEventListener('dragstart', (e) => {
+        draggedItemId = item.id;
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', item.id);
+        requestAnimationFrame(() => el.classList.add('dragging'));
+      });
+
+      el.addEventListener('dragend', () => {
+        draggedItemId = null;
+        el.classList.remove('dragging');
+        document.querySelectorAll('.drag-over').forEach(z => z.classList.remove('drag-over'));
+      });
+
+      el.addEventListener('dragover', (e) => {
+        if (!draggedItemId || draggedItemId === item.id) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+      });
+
+      el.addEventListener('drop', (e) => {
+        if (!draggedItemId || draggedItemId === item.id) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const zone = el.closest('[data-tier-id]');
+        if (zone) {
+          zone.classList.remove('drag-over');
+          moveItem(draggedItemId, zone.dataset.tierId, item.id);
+        }
+      });
+
+      el.addEventListener('dblclick', () => openItemModal(item.id));
+      wireMakerTouch(el, item);
+
+      return el;
+    }
+
+    function wireDropzone(zoneEl) {
+      zoneEl.addEventListener('dragover', (e) => {
+        const hasFiles = e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files');
+        if (!draggedItemId && !hasFiles) return;
+        e.preventDefault();
+        zoneEl.classList.add('drag-over');
+      });
+
+      zoneEl.addEventListener('dragleave', (e) => {
+        if (!zoneEl.contains(e.relatedTarget)) {
+          zoneEl.classList.remove('drag-over');
+        }
+      });
+
+      zoneEl.addEventListener('drop', (e) => {
+        zoneEl.classList.remove('drag-over');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          e.preventDefault();
+          handleImageFiles(e.dataTransfer.files, zoneEl.dataset.tierId);
+          return;
+        }
+        if (!draggedItemId) return;
+        e.preventDefault();
+        moveItem(draggedItemId, zoneEl.dataset.tierId, null);
+      });
+    }
+
+    function syncDestinationDot() {
+      const select = document.getElementById('targetDestinationSelect');
+      const dot = document.getElementById('tierDestDot');
+      if (!select || !dot) return;
+      const tier = state.tiers.find(t => t.id === select.value);
+      dot.style.background = tier ? tier.color : 'var(--text-muted)';
+    }
+
+    function getDestinationName(destId) {
+      if (destId === 'pool') return 'Unranked Pool';
+      const tier = state.tiers.find(t => t.id === destId);
+      return tier ? `Tier ${tier.name}` : 'Unranked Pool';
+    }
+
+    function updateDestinationDropdown() {
+      const select = document.getElementById('targetDestinationSelect');
+      const prev = select.value || 'pool';
+      select.innerHTML = '';
+
+      const poolOpt = document.createElement('option');
+      poolOpt.value = 'pool';
+      poolOpt.textContent = 'Unranked Pool';
+      select.appendChild(poolOpt);
+
+      state.tiers.forEach(tier => {
+        const opt = document.createElement('option');
+        opt.value = tier.id;
+        opt.textContent = `Tier ${tier.name}`;
+        select.appendChild(opt);
+      });
+
+      if ([...select.options].some(o => o.value === prev)) {
+        select.value = prev;
+      }
+      syncDestinationDot();
+    }
+
+    function render() {
+      applyTheme();
+      document.getElementById('boardTitle').value = state.title;
+      updateDestinationDropdown();
+
+      // Render Tiers
+      const board = document.getElementById('tierBoard');
+      board.innerHTML = '';
+
+      state.tiers.forEach((tier, idx) => {
+        const row = document.createElement('div');
+        row.className = 'tier-row';
+
+        // Label
+        const label = document.createElement('div');
+        label.className = 'tier-label';
+        label.style.background = tier.color;
+        label.style.color = getContrastColor(tier.color);
+
+        const labelText = document.createElement('div');
+        labelText.className = 'tier-label-text';
+        labelText.contentEditable = 'true';
+        labelText.spellcheck = false;
+        labelText.textContent = tier.name;
+        labelText.title = 'Click to rename tier';
+        labelText.addEventListener('blur', () => {
+          const nextName = labelText.textContent.trim() || tier.name;
+          tier.name = nextName;
+          labelText.textContent = nextName;
+          saveState();
+          updateDestinationDropdown();
+        });
+        labelText.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            labelText.blur();
+          }
+        });
+
+        label.appendChild(labelText);
+
+        // Dropzone
+        const dropzone = document.createElement('div');
+        dropzone.className = 'tier-dropzone';
+        dropzone.dataset.tierId = tier.id;
+        wireDropzone(dropzone);
+
+        tier.items.forEach(item => {
+          dropzone.appendChild(createItemElement(item));
+        });
+
+        // Controls
+        const controls = document.createElement('div');
+        controls.className = 'tier-controls';
+
+        const topCtrlRow = document.createElement('div');
+        topCtrlRow.className = 'tier-ctrl-row';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'icon-btn';
+        upBtn.textContent = '▲';
+        upBtn.title = 'Move tier up';
+        upBtn.disabled = idx === 0;
+        upBtn.addEventListener('click', () => {
+          if (idx > 0) {
+            [state.tiers[idx - 1], state.tiers[idx]] = [state.tiers[idx], state.tiers[idx - 1]];
+            saveState();
+            render();
+          }
+        });
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'icon-btn';
+        downBtn.textContent = '▼';
+        downBtn.title = 'Move tier down';
+        downBtn.disabled = idx === state.tiers.length - 1;
+        downBtn.addEventListener('click', () => {
+          if (idx < state.tiers.length - 1) {
+            [state.tiers[idx + 1], state.tiers[idx]] = [state.tiers[idx], state.tiers[idx + 1]];
+            saveState();
+            render();
+          }
+        });
+
+        topCtrlRow.appendChild(upBtn);
+        topCtrlRow.appendChild(downBtn);
+
+        const bottomCtrlRow = document.createElement('div');
+        bottomCtrlRow.className = 'tier-ctrl-row';
+
+        const colorInput = document.createElement('input');
+        colorInput.type = 'color';
+        colorInput.className = 'tier-color-picker';
+        colorInput.value = tier.color;
+        colorInput.title = 'Change tier color';
+        colorInput.addEventListener('input', (e) => {
+          tier.color = e.target.value;
+          label.style.background = tier.color;
+          label.style.color = getContrastColor(tier.color);
+          syncDestinationDot();
+          saveState();
+        });
+
+        const delTierBtn = document.createElement('button');
+        delTierBtn.type = 'button';
+        delTierBtn.className = 'icon-btn btn-danger';
+        delTierBtn.textContent = '✕';
+        delTierBtn.title = 'Delete tier (moves items to pool)';
+        delTierBtn.addEventListener('click', () => {
+          if (state.tiers.length <= 1) {
+            showToast('At least one tier is required.');
+            return;
+          }
+          state.pool.push(...tier.items);
+          state.tiers.splice(idx, 1);
+          saveState();
+          render();
+        });
+
+        bottomCtrlRow.appendChild(colorInput);
+        bottomCtrlRow.appendChild(delTierBtn);
+
+        controls.appendChild(topCtrlRow);
+        controls.appendChild(bottomCtrlRow);
+
+        row.appendChild(label);
+        row.appendChild(dropzone);
+        row.appendChild(controls);
+        board.appendChild(row);
+      });
+
+      // Render Pool
+      const poolZone = document.getElementById('poolDropzone');
+      poolZone.innerHTML = '';
+      document.getElementById('poolCount').textContent = state.pool.length;
+
+      if (state.pool.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-pool-msg';
+        empty.textContent = 'Add text or upload images above to populate your item pool.';
+        poolZone.appendChild(empty);
+      } else {
+        state.pool.forEach(item => {
+          poolZone.appendChild(createItemElement(item));
+        });
+      }
+    }
+
+    // Add Text Items
+    document.getElementById('addTextForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('textItemInput');
+      const color = document.getElementById('textCardColor').value;
+      const dest = document.getElementById('targetDestinationSelect').value;
+
+      const entries = input.value
+        .split(',')
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (entries.length === 0) return;
+
+      const targetList =
+        dest === 'pool'
+          ? state.pool
+          : (state.tiers.find(t => t.id === dest)?.items || state.pool);
+
+      entries.forEach(text => {
+        targetList.push({
+          id: uid('item'),
+          text,
+          color,
+          image: null
+        });
+      });
+
+      input.value = '';
+      saveState();
+      render();
+      showToast(`Added ${entries.length} item${entries.length > 1 ? 's' : ''} to ${getDestinationName(dest)}`);
+    });
+
+    document.getElementById('targetDestinationSelect').addEventListener('change', syncDestinationDot);
+
+    // Image Upload / Drag-Drop / Clipboard Paste
+    function handleImageFiles(fileList, overrideDest = null) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (files.length === 0) return;
+
+      const dest = overrideDest || document.getElementById('targetDestinationSelect').value;
+      const targetList =
+        dest === 'pool'
+          ? state.pool
+          : (state.tiers.find(t => t.id === dest)?.items || state.pool);
+
+      let loaded = 0;
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const baseName = file.name ? file.name.replace(/\.[^/.]+$/, '') : '';
+          targetList.push({
+            id: uid('img'),
+            text: baseName && baseName !== 'image' ? baseName : '',
+            image: reader.result,
+            color: '#334155'
+          });
+          loaded++;
+          if (loaded === files.length) {
+            saveState();
+            render();
+            showToast(`Added ${files.length} image${files.length > 1 ? 's' : ''} to ${getDestinationName(dest)}`);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    const uploadZone = document.getElementById('imageUploadZone');
+    const fileInput = document.getElementById('imageFileInput');
+
+    uploadZone.addEventListener('click', () => fileInput.click());
+    uploadZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      handleImageFiles(e.target.files);
+      fileInput.value = '';
+    });
+
+    uploadZone.addEventListener('dragover', (e) => {
+      if (Array.from(e.dataTransfer.types || []).includes('Files')) {
+        e.preventDefault();
+        uploadZone.classList.add('drag-active');
+      }
+    });
+
+    uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-active'));
+
+    uploadZone.addEventListener('drop', (e) => {
+      uploadZone.classList.remove('drag-active');
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        e.preventDefault();
+        handleImageFiles(e.dataTransfer.files);
+      }
+    });
+
+    window.addEventListener('paste', (e) => {
+      if (e.clipboardData && e.clipboardData.files && e.clipboardData.files.length > 0) {
+        handleImageFiles(e.clipboardData.files);
+      }
+    });
+
+    // Pool Dropzone initial wire
+    wireDropzone(document.getElementById('poolDropzone'));
+
+    // Topbar Controls
+    document.getElementById('boardTitle').addEventListener('input', (e) => {
+      state.title = e.target.value;
+      saveState();
+    });
+
+    document.getElementById('addTierBtn').addEventListener('click', () => {
+      const nextColor = EXTRA_TIER_COLORS[state.tiers.length % EXTRA_TIER_COLORS.length];
+      state.tiers.push({
+        id: uid('tier'),
+        name: 'NEW',
+        color: nextColor,
+        items: []
+      });
+      saveState();
+      render();
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'light' ? 'dark' : 'light';
+      saveState();
+      applyTheme();
+    });
+
+    document.getElementById('resetRankedBtn').addEventListener('click', () => {
+      state.tiers.forEach(t => {
+        state.pool.push(...t.items);
+        t.items = [];
+      });
+      saveState();
+      render();
+      showToast('Moved all ranked items back to pool');
+    });
+
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      if (!confirm('Reset tier list and remove all added items?')) return;
+      state = createDefaultState();
+      saveState();
+      render();
+      showToast('Tier list reset');
+    });
+
+    // Quick Edit / Move Item Modal
+    function openItemModal(itemId) {
+      const loc = findItemLocation(itemId);
+      if (!loc) return;
+      activeEditItemId = itemId;
+      const item = loc.list[loc.index];
+
+      document.getElementById('editItemTextInput').value = item.text || '';
+      const grid = document.getElementById('quickMoveButtons');
+      grid.innerHTML = '';
+
+      state.tiers.forEach(tier => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn-sm';
+        b.style.background = tier.color;
+        b.style.color = getContrastColor(tier.color);
+        b.style.borderColor = 'transparent';
+        b.textContent = tier.name;
+        b.addEventListener('click', () => {
+          item.text = document.getElementById('editItemTextInput').value.trim();
+          moveItem(itemId, tier.id);
+          closeItemModal();
+        });
+        grid.appendChild(b);
+      });
+
+      const poolBtn = document.createElement('button');
+      poolBtn.type = 'button';
+      poolBtn.className = 'btn-sm';
+      poolBtn.textContent = 'Unranked Pool';
+      poolBtn.addEventListener('click', () => {
+        item.text = document.getElementById('editItemTextInput').value.trim();
+        moveItem(itemId, 'pool');
+        closeItemModal();
+      });
+      grid.appendChild(poolBtn);
+
+      document.getElementById('itemModal').classList.add('open');
+    }
+
+    function closeItemModal() {
+      activeEditItemId = null;
+      document.getElementById('itemModal').classList.remove('open');
+    }
+
+    document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
+    document.getElementById('saveItemModalBtn').addEventListener('click', () => {
+      const loc = findItemLocation(activeEditItemId);
+      if (loc) {
+        const item = loc.list[loc.index];
+        const val = document.getElementById('editItemTextInput').value.trim();
+        if (item.image || val) {
+          item.text = val;
+        }
+        saveState();
+        render();
+      }
+      closeItemModal();
+    });
+
+    document.getElementById('deleteItemModalBtn').addEventListener('click', () => {
+      const loc = findItemLocation(activeEditItemId);
+      if (loc) {
+        loc.list.splice(loc.index, 1);
+        saveState();
+        render();
+      }
+      closeItemModal();
+    });
+
+    // =========================================================================
+    // High-DPI Pure Canvas Image Exporter (Zero external dependencies, offline)
+    // =========================================================================
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const radius = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + radius, y);
+      ctx.arcTo(x + w, y, x + w, y + h, radius);
+      ctx.arcTo(x + w, y + h, x, y + h, radius);
+      ctx.arcTo(x, y + h, x, y, radius);
+      ctx.arcTo(x, y, x + w, y, radius);
+      ctx.closePath();
+    }
+
+    function wrapTextLines(ctx, text, maxWidth, maxLines = 4) {
+      const words = (text || '').split(/\s+/).filter(Boolean);
+      if (words.length === 0) return [];
+      const lines = [];
+      let current = '';
+
+      for (const word of words) {
+        const candidate = current ? `${current} ${word}` : word;
+        if (ctx.measureText(candidate).width <= maxWidth) {
+          current = candidate;
+        } else {
+          if (current) lines.push(current);
+          // Break overly long single word if needed
+          if (ctx.measureText(word).width > maxWidth) {
+            let chunk = '';
+            for (const ch of word) {
+              if (ctx.measureText(chunk + ch).width > maxWidth && chunk) {
+                lines.push(chunk);
+                chunk = ch;
+              } else {
+                chunk += ch;
+              }
+            }
+            current = chunk;
+          } else {
+            current = word;
+          }
+        }
+      }
+      if (current) lines.push(current);
+
+      if (lines.length > maxLines) {
+        const sliced = lines.slice(0, maxLines);
+        sliced[maxLines - 1] = sliced[maxLines - 1].replace(/.{0,3}$/, '…');
+        return sliced;
+      }
+      return lines;
+    }
+
+    function loadImageElement(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    async function exportTierListToImage() {
+      const scale = 2; // Crisp 2x Retina PNG
+      const isLight = state.theme === 'light';
+      const palette = isLight
+        ? {
+            canvasBg: '#f1f5f9',
+            boardBg: '#ffffff',
+            rowBg: '#f1f5f9',
+            divider: '#cbd5e1',
+            text: '#0f172a',
+            border: '#cbd5e1'
+          }
+        : {
+            canvasBg: '#0f1117',
+            boardBg: '#181b24',
+            rowBg: '#1a1d26',
+            divider: '#0f1117',
+            text: '#f1f5f9',
+            border: '#2c3345'
+          };
+
+      const outerPad = 24;
+      const boardWidth = 1040;
+      const canvasWidth = boardWidth + outerPad * 2;
+      const labelWidth = 116;
+      const rowPad = 10;
+      const itemGap = 8;
+      const cardHeight = 88;
+      const rowDivider = 3;
+      const contentMaxWidth = boardWidth - labelWidth - rowPad * 2;
+      const titleText = (state.title || '').trim();
+      const titleHeight = titleText ? 54 : 0;
+
+      // Measure & preload images
+      const measureCanvas = document.createElement('canvas');
+      const mctx = measureCanvas.getContext('2d');
+      mctx.font = '700 14px Inter, Segoe UI, sans-serif';
+
+      const imageCache = new Map();
+      for (const tier of state.tiers) {
+        for (const item of tier.items) {
+          if (item.image && !imageCache.has(item.id)) {
+            imageCache.set(item.id, await loadImageElement(item.image));
+          }
+        }
+      }
+
+      // Compute exact layout positions for every tier & item
+      const tierLayouts = state.tiers.map((tier) => {
+        let curX = 0;
+        let curY = 0;
+        const placed = [];
+
+        for (const item of tier.items) {
+          let cardW = 88;
+          if (!item.image) {
+            const rawWidth = Math.ceil(mctx.measureText(item.text || '').width) + 28;
+            cardW = Math.max(88, Math.min(180, rawWidth));
+          }
+
+          if (curX > 0 && curX + cardW > contentMaxWidth) {
+            curX = 0;
+            curY += cardHeight + itemGap;
+          }
+
+          placed.push({ item, x: curX, y: curY, w: cardW, h: cardHeight });
+          curX += cardW + itemGap;
+        }
+
+        const innerH = placed.length > 0 ? curY + cardHeight : cardHeight;
+        const rowH = Math.max(108, innerH + rowPad * 2);
+        return { tier, placed, rowH };
+      });
+
+      const totalRowsHeight =
+        tierLayouts.reduce((acc, t) => acc + t.rowH, 0) +
+        Math.max(0, tierLayouts.length - 1) * rowDivider;
+
+      const canvasHeight = outerPad * 2 + titleHeight + totalRowsHeight;
+
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasWidth * scale;
+      canvas.height = canvasHeight * scale;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(scale, scale);
+
+      // Background
+      ctx.fillStyle = palette.canvasBg;
+      ctx.fillRect(0, 0, canvasWidth, canvasHeight);
+
+      // Title
+      if (titleText) {
+        ctx.fillStyle = palette.text;
+        ctx.font = '800 24px Inter, Segoe UI, sans-serif';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(titleText, outerPad + 4, outerPad + 20);
+      }
+
+      const boardX = outerPad;
+      const boardY = outerPad + titleHeight;
+
+      // Clip rounded board container
+      ctx.save();
+      roundRectPath(ctx, boardX, boardY, boardWidth, totalRowsHeight, 12);
+      ctx.fillStyle = palette.divider;
+      ctx.fill();
+      ctx.clip();
+
+      let currentRowY = boardY;
+      for (const layout of tierLayouts) {
+        const { tier, placed, rowH } = layout;
+
+        // Row background
+        ctx.fillStyle = palette.rowBg;
+        ctx.fillRect(boardX, currentRowY, boardWidth, rowH);
+
+        // Left Tier Label Box
+        ctx.fillStyle = tier.color;
+        ctx.fillRect(boardX, currentRowY, labelWidth, rowH);
+
+        // Tier Name (auto-wrapped)
+        ctx.fillStyle = getContrastColor(tier.color);
+        ctx.font = '800 21px Inter, Segoe UI, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const tierLines = wrapTextLines(ctx, tier.name, labelWidth - 16, 3);
+        const lineH = 24;
+        const startTextY = currentRowY + rowH / 2 - ((tierLines.length - 1) * lineH) / 2;
+        tierLines.forEach((line, i) => {
+          ctx.fillText(line, boardX + labelWidth / 2, startTextY + i * lineH);
+        });
+
+        // Items inside row
+        for (const p of placed) {
+          const ix = boardX + labelWidth + rowPad + p.x;
+          const iy = currentRowY + rowPad + p.y;
+
+          ctx.save();
+          roundRectPath(ctx, ix, iy, p.w, p.h, 8);
+          ctx.clip();
+
+          if (p.item.image) {
+            const imgEl = imageCache.get(p.item.id);
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(ix, iy, p.w, p.h);
+            if (imgEl) {
+              // Center-crop (object-fit: cover)
+              const imgRatio = imgEl.width / imgEl.height;
+              const boxRatio = p.w / p.h;
+              let sx = 0, sy = 0, sw = imgEl.width, sh = imgEl.height;
+              if (imgRatio > boxRatio) {
+                sw = imgEl.height * boxRatio;
+                sx = (imgEl.width - sw) / 2;
+              } else {
+                sh = imgEl.width / boxRatio;
+                sy = (imgEl.height - sh) / 2;
+              }
+              ctx.drawImage(imgEl, sx, sy, sw, sh, ix, iy, p.w, p.h);
+            }
+            if (p.item.text) {
+              ctx.fillStyle = 'rgba(0, 0, 0, 0.74)';
+              ctx.fillRect(ix, iy + p.h - 20, p.w, 20);
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '600 11px Inter, Segoe UI, sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              const shortCap = wrapTextLines(ctx, p.item.text, p.w - 8, 1)[0] || '';
+              ctx.fillText(shortCap, ix + p.w / 2, iy + p.h - 10);
+            }
+          } else {
+            const cardBg = p.item.color || '#334155';
+            ctx.fillStyle = cardBg;
+            ctx.fillRect(ix, iy, p.w, p.h);
+
+            ctx.fillStyle = getContrastColor(cardBg);
+            ctx.font = '700 14px Inter, Segoe UI, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const lines = wrapTextLines(ctx, p.item.text, p.w - 18, 4);
+            const lh = 17;
+            const sy = iy + p.h / 2 - ((lines.length - 1) * lh) / 2;
+            lines.forEach((ln, idx) => {
+              ctx.fillText(ln, ix + p.w / 2, sy + idx * lh);
+            });
+          }
+
+          ctx.restore();
+
+          // Subtle card border
+          ctx.strokeStyle = isLight ? 'rgba(15,23,42,0.14)' : 'rgba(255,255,255,0.14)';
+          ctx.lineWidth = 1;
+          roundRectPath(ctx, ix + 0.5, iy + 0.5, p.w - 1, p.h - 1, 8);
+          ctx.stroke();
+        }
+
+        currentRowY += rowH + rowDivider;
+      }
+
+      ctx.restore();
+
+      // Outer border around board
+      ctx.strokeStyle = palette.border;
+      ctx.lineWidth = 1.5;
+      roundRectPath(ctx, boardX, boardY, boardWidth, totalRowsHeight, 12);
+      ctx.stroke();
+
+      const dataUrl = canvas.toDataURL('image/png');
+      canvas.toBlob((blob) => {
+        lastExportBlob = blob;
+      }, 'image/png');
+
+      const safeFilename =
+        (titleText || 'tier-list')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') || 'tier-list';
+
+      const previewImg = document.getElementById('exportPreviewImg');
+      const downloadLink = document.getElementById('downloadImageLink');
+      previewImg.src = dataUrl;
+      downloadLink.href = dataUrl;
+      downloadLink.download = `${safeFilename}.png`;
+
+      document.getElementById('exportModal').classList.add('open');
+      downloadLink.click();
+    }
+
+    document.getElementById('exportBtn').addEventListener('click', exportTierListToImage);
+    document.getElementById('closeExportModalBtn').addEventListener('click', () => {
+      document.getElementById('exportModal').classList.remove('open');
+    });
+
+    document.getElementById('copyImageBtn').addEventListener('click', async () => {
+      if (!lastExportBlob || !navigator.clipboard || !window.ClipboardItem) {
+        showToast('Right-click the preview image and choose "Copy image"');
+        return;
+      }
+      try {
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': lastExportBlob })]);
+        showToast('Copied PNG image to clipboard!');
+      } catch (err) {
+        showToast('Right-click the preview image and choose "Copy image"');
+      }
+    });
+
+    // Close modals when clicking backdrop or pressing Escape
+    document.querySelectorAll('.modal-backdrop').forEach(backdrop => {
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) backdrop.classList.remove('open');
+      });
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop.open').forEach(m => m.classList.remove('open'));
+      }
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
