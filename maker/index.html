@@ -898,9 +898,11 @@
       </div>
       <div class="modal-body">
         <img id="exportPreviewImg" alt="Exported Tier List Preview" />
-        <p class="hint-text">Your PNG download has started! You can also copy to clipboard or right-click the image above to save.</p>
+        <p class="hint-text">Tap <strong>Share Image + Link</strong> on phones to send to WhatsApp (on iPhone, the link is auto-copied to paste into the caption).</p>
       </div>
-      <div class="modal-footer">
+      <div class="modal-footer" style="flex-wrap: wrap;">
+        <button id="shareImageBtn" type="button" class="btn-primary" style="display: none;">Share Image + Link</button>
+        <button id="copyLinkBtn" type="button">Copy Link</button>
         <button id="copyImageBtn" type="button">Copy to Clipboard</button>
         <a id="downloadImageLink" class="btn btn-primary" download="tier-list.png">Download PNG</a>
       </div>
@@ -1987,30 +1989,90 @@
       roundRectPath(ctx, boardX, boardY, boardWidth, totalRowsHeight, 12);
       ctx.stroke();
 
-      const dataUrl = canvas.toDataURL('image/png');
-      canvas.toBlob((blob) => {
-        lastExportBlob = blob;
-      }, 'image/png');
-
       const safeFilename =
-        (titleText || 'tier-list')
+        ((titleText || 'tier-list')
           .toLowerCase()
           .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-|-$/g, '') || 'tier-list';
+          .replace(/^-|-$/g, '') || 'tier-list') + '.png';
 
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+      lastExportBlob = blob;
+      lastExportBlob._filename = safeFilename;
+
+      const objectUrl = blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png');
       const previewImg = document.getElementById('exportPreviewImg');
       const downloadLink = document.getElementById('downloadImageLink');
-      previewImg.src = dataUrl;
-      downloadLink.href = dataUrl;
-      downloadLink.download = `${safeFilename}.png`;
+      const shareBtn = document.getElementById('shareImageBtn');
+
+      previewImg.src = objectUrl;
+      downloadLink.href = objectUrl;
+      downloadLink.download = safeFilename;
+
+      let canShareFile = false;
+      try {
+        if (blob && navigator.canShare && navigator.share && typeof File !== 'undefined') {
+          canShareFile = navigator.canShare({ files: [new File([blob], safeFilename, { type: 'image/png' })] });
+        }
+      } catch (_) {}
+      shareBtn.style.display = canShareFile ? 'inline-flex' : 'none';
 
       document.getElementById('exportModal').classList.add('open');
-      downloadLink.click();
+      const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+      if (!isTouchDevice) {
+        downloadLink.click();
+      }
+    }
+
+    function getMakerShareCaption() {
+      const url = window.location.href.split('#')[0];
+      const title = (state.title || 'My Tier List').trim();
+      return `${title} — Make yours here: ${url}`;
+    }
+
+    function isMakerIOS() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     }
 
     document.getElementById('exportBtn').addEventListener('click', exportTierListToImage);
     document.getElementById('closeExportModalBtn').addEventListener('click', () => {
       document.getElementById('exportModal').classList.remove('open');
+    });
+
+    document.getElementById('shareImageBtn').addEventListener('click', async () => {
+      if (!lastExportBlob) return;
+      const caption = getMakerShareCaption();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(caption).catch(() => {});
+        }
+      } catch (_) {}
+
+      try {
+        const fname = lastExportBlob._filename || 'tier-list.png';
+        const file = new File([lastExportBlob], fname, { type: 'image/png' });
+        let payload = { files: [file] };
+        if (!isMakerIOS()) {
+          const withText = { title: state.title || 'My Tier List', text: caption, files: [file] };
+          if (navigator.canShare && navigator.canShare(withText)) payload = withText;
+        } else {
+          showToast('Link copied! Paste into WhatsApp caption');
+        }
+        await navigator.share(payload);
+      } catch (err) {
+        if (err && err.name !== 'AbortError') {
+          showToast('Press & hold the preview image to save');
+        }
+      }
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(getMakerShareCaption());
+        showToast('Copied link to clipboard!');
+      } catch (_) {
+        showToast(window.location.href);
+      }
     });
 
     document.getElementById('copyImageBtn').addEventListener('click', async () => {

@@ -814,10 +814,11 @@
       </div>
       <div class="modal-body">
         <img id="exportPreviewImg" alt="Exported Nolan Tier List Preview" />
-        <p class="hint-text">On phones: tap <strong>Share / Save</strong> below, or press &amp; hold the image above to save to Photos.</p>
+        <p id="exportHintText" class="hint-text">Tap <strong>Share Image + Link</strong> below to send to WhatsApp (on iPhone, the link is auto-copied so you can paste it into the WhatsApp caption).</p>
       </div>
       <div class="modal-footer">
-        <button id="shareImageBtn" type="button" class="btn-primary" style="display: none;">Share / Save to Phone</button>
+        <button id="shareImageBtn" type="button" class="btn-primary" style="display: none;">Share Image + Link</button>
+        <button id="copyLinkBtn" type="button">Copy Link</button>
         <button id="copyImageBtn" type="button">Copy Image</button>
         <a id="downloadImageLink" class="btn btn-primary" download="nolan-tier-list.png">Download PNG</a>
       </div>
@@ -1724,6 +1725,17 @@
       ctx.font = '800 26px Inter, Segoe UI, sans-serif';
       ctx.fillText(titleText.toUpperCase(), outerPad + 2, outerPad + 20);
 
+      if (window.location.protocol.startsWith('http')) {
+        const cleanDisplayUrl = (window.location.host + window.location.pathname).replace(/\/$/, '');
+        ctx.save();
+        ctx.fillStyle = palette.accent;
+        ctx.font = '600 12px Inter, Segoe UI, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(cleanDisplayUrl, canvasWidth - outerPad - 2, outerPad + headerHeight - 12);
+        ctx.restore();
+      }
+
       const boardX = outerPad;
       const boardY = outerPad + headerHeight;
 
@@ -1856,18 +1868,61 @@
       document.getElementById('exportModal').classList.remove('open');
     });
 
+    function getShareCaption() {
+      const url = window.location.href.split('#')[0];
+      const title = (state.title || 'Nolan Tier List').trim();
+      return `${title} — Rank yours here: ${url}`;
+    }
+
+    function isIOSDevice() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
     document.getElementById('shareImageBtn').addEventListener('click', async () => {
       if (!lastExportBlob) return;
+      const caption = getShareCaption();
+
+      // Always copy the link caption to clipboard so iPhone WhatsApp users can 1-tap Paste into caption
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(caption).catch(() => {});
+        }
+      } catch (_) {}
+
       try {
         const file = new File([lastExportBlob], lastExportFilename, { type: 'image/png' });
-        await navigator.share({
-          title: state.title || 'Nolan Tier List',
-          files: [file]
-        });
+        let sharePayload = { files: [file] };
+
+        // Android attaches both the image and caption link in WhatsApp; iOS WhatsApp drops images if text/url is bundled
+        if (!isIOSDevice()) {
+          const withText = {
+            title: state.title || 'Nolan Tier List',
+            text: caption,
+            files: [file]
+          };
+          if (navigator.canShare && navigator.canShare(withText)) {
+            sharePayload = withText;
+          }
+        } else {
+          showToast('Link copied! Paste into WhatsApp caption');
+        }
+
+        await navigator.share(sharePayload);
       } catch (err) {
         if (err && err.name !== 'AbortError') {
           showToast('Press and hold the image above to save');
         }
+      }
+    });
+
+    document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+      const caption = getShareCaption();
+      try {
+        await navigator.clipboard.writeText(caption);
+        showToast('Copied link to clipboard!');
+      } catch (_) {
+        showToast(window.location.href);
       }
     });
 
